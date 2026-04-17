@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Касперский: единая цена в квартале</title>
+  <style>
+    :root {
+      --bg: #f7f2eb;
+      --ink: #111111;
+      --muted: #575757;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-strong: #ffffff;
+      --line: rgba(17, 17, 17, 0.1);
+      --brand: #f97316;
+      --brand-2: #ea580c;
+      --accent: #111111;
+      --ok: #f97316;
+      --warn: #c2410c;
+      --shadow: 0 24px 60px rgba(17, 17, 17, 0.1);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(249, 115, 22, 0.12), transparent 26%),
+        radial-gradient(circle at top right, rgba(17, 17, 17, 0.06), transparent 22%),
+        linear-gradient(180deg, #fffaf5 0%, var(--bg) 100%);
+    }
+
+    .shell {
+      width: min(1360px, calc(100vw - 32px));
+      margin: 24px auto 48px;
+    }
+
+    .hero,
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 34px;
+      border-radius: 32px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,255,255,0.82)),
+        linear-gradient(120deg, rgba(249,115,22,0.18), rgba(17,17,17,0.05));
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(17, 17, 17, 0.06);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      margin-top: 14px;
+      font-size: clamp(34px, 4vw, 56px);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+      max-width: 900px;
+    }
+
+    .hero p {
+      margin-top: 16px;
+      max-width: 940px;
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .kpi {
+      min-height: 150px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi::after {
+      content: "";
+      position: absolute;
+      right: -24px;
+      bottom: -34px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.16), transparent 72%);
+    }
+
+    .kpi .label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .kpi .value {
+      margin-top: 10px;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .kpi .sub {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 250px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .section-head h2 {
+      font-size: 26px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      max-width: 620px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      color: var(--ink);
+      padding: 12px 16px;
+      font: inherit;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .tab.active {
+      background: var(--ink);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(17, 17, 17, 0.16);
+    }
+
+    .variant {
+      display: none;
+    }
+
+    .variant.active {
+      display: block;
+    }
+
+    .variant-grid {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    .variant-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: start;
+      margin-bottom: 14px;
+    }
+
+    .variant-title h3 {
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.brand {
+      background: rgba(249, 115, 22, 0.12);
+      color: var(--brand);
+    }
+
+    .pill.orange {
+      background: rgba(249, 115, 22, 0.16);
+      color: var(--warn);
+    }
+
+    .lead {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .diagram {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,247,237,0.95));
+      border: 1px solid var(--line);
+    }
+
+    .diagram-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .flow {
+      display: grid;
+      gap: 12px;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 140px 44px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .node,
+    .target {
+      padding: 14px;
+      border-radius: 18px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .node {
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .target strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .target span {
+      display: block;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: var(--brand);
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .cols-2 {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card-title {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .step-index {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(249, 115, 22, 0.14);
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .step p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-item {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.65);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .list-item.good { border-left: 5px solid var(--ok); }
+    .list-item.risk { border-left: 5px solid var(--warn); }
+
+    .compare {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .score {
+      display: inline-flex;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.12);
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    @media (max-width: 1120px) {
+      .kpis,
+      .variant-grid,
+      .cols-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100vw - 18px, 100%);
+        margin: 10px auto 28px;
+      }
+
+      .hero,
+      .panel {
+        padding: 18px;
+      }
+
+      .flow-row {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        transform: rotate(90deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <span class="eyebrow">Касперский × ADMOS × Сувенир Медиа</span>
+      <h1>Единая цена артикула в квартале без конфликтов с документооборотом</h1>
+      <p>
+        Визуализация двух возможных моделей, которые позволяют сохранить единую цену артикула
+        в квартальной продукции, при этом корректно учитывать розничный дисконт и не нарушать
+        требования к документообороту.
+      </p>
+    </section>
+
+    <section class="grid kpis">
+      <article class="panel kpi">
+        <div class="label">Запрос клиента</div>
+        <div class="value">1 цена</div>
+        <div class="sub">Один и тот же артикул должен иметь единую стоимость в течение квартала.</div>
+      </article>
+      <article class="panel kpi">
+        <div class="label">Проблема сегодня</div>
+        <div class="value">2 цены</div>
+        <div class="sub">Розничный дисконт СМ и остатки ранних запусков ломают единую цену квартальной продукции.</div>
+      </article>
+      <article class="panel kpi">
+        <div class="label">Вариант 1</div>
+        <div class="value">2-4 мес.</div>
+        <div class="sub">Более чистая и устойчивая модель, но с переговорами трех сторон и новым договором.</div>
+      </article>
+      <article class="panel kpi">
+        <div class="label">Вариант 2</div>
+        <div class="value">2-4 нед.</div>
+        <div class="sub">Самый быстрый запуск с минимальным изменением процессов ADMOS и без вмешательства СМ.</div>
+      </article>
+    </section>
+
+    <section class="panel grid">
+      <div class="section-head">
+        <div>
+          <h2>Визуализация вариантов</h2>
+          <p>Для каждого варианта показаны логика работы, денежные потоки, комплект документов и особенности запуска.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Выбор варианта">
+          <button class="tab active" data-target="variant-1">Вариант 1: Ретро-бонус</button>
+          <button class="tab" data-target="variant-2">Вариант 2: Сервисный счёт</button>
+        </div>
+      </div>
+
+      <div id="variant-1" class="variant active">
+        <div class="variant-grid">
+          <article class="panel">
+            <div class="variant-title">
+              <div>
+                <h3>Фикс-прайс + ретро-бонус</h3>
+                <p class="lead">ADMOS продает и Касперскому, и Сувенир Медиа по единой фиксированной цене. Компенсация интереса СМ уходит в отдельный прямой поток Касперский → СМ, а ADMOS перестает быть посредником в дисконтной схеме.</p>
+              </div>
+              <span class="pill brand">Стратегически чище</span>
+            </div>
+
+            <div class="diagram">
+              <div class="diagram-title">Схема потоков</div>
+              <div class="flow">
+                <div class="flow-row">
+                  <div class="node">ADMOS</div>
+                  <div class="arrow">→</div>
+                  <div class="target">
+                    <strong>Касперский</strong>
+                    <span>Товар по фикс-цене. Стандартные счет и УПД по квартальной поставке.</span>
+                  </div>
+                </div>
+                <div class="flow-row">
+                  <div class="node">ADMOS</div>
+                  <div class="arrow">→</div>
+                  <div class="target">
+                    <strong>Сувенир Медиа</strong>
+                    <span>Товар по той же фикс-цене. Розничный канал без отдельной скидки от ADMOS.</span>
+                  </div>
+                </div>
+                <div class="flow-row">
+                  <div class="node">Касперский</div>
+                  <div class="arrow">→</div>
+                  <div class="target">
+                    <strong>Сувенир Медиа</strong>
+                    <span>Ретро-бонус или агентская комиссия по отдельному прямому договору.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="card-title">Когда выбирать</div>
+            <div class="list">
+              <div class="list-item good">Если клиенту важна максимально прозрачная, долгосрочно устойчивая финансовая модель.</div>
+              <div class="list-item good">Если Касперский готов вести прямые отношения с СМ по компенсации розничного интереса.</div>
+              <div class="list-item risk">Если нужно быстрое решение на ближайший квартал, вариант может быть слишком медленным.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid cols-2">
+          <article class="panel">
+            <div class="card-title">Пошаговая работа</div>
+            <div class="timeline">
+              <div class="step"><div class="step-index">1</div><p>Раз в год ADMOS, Касперский и СМ согласуют фикс-прайс по артикулам и процент ретро-бонуса.</p></div>
+              <div class="step"><div class="step-index">2</div><p>Каждый квартал ADMOS отгружает Касперскому товар по прайсу без пересчетов и ручных корректировок.</p></div>
+              <div class="step"><div class="step-index">3</div><p>Розничная часть также идет в СМ по тому же прайсу, без отдельного дисконта внутри ADMOS.</p></div>
+              <div class="step"><div class="step-index">4</div><p>По итогам квартала Касперский отдельно выплачивает СМ согласованный бонус по прямому договору.</p></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="card-title">Плюсы и ограничения</div>
+            <div class="list">
+              <div class="list-item good">ADMOS выходит из спорной посреднической роли и фиксирует свою маржу.</div>
+              <div class="list-item good">Для Касперского цена артикула становится предсказуемой на весь год.</div>
+              <div class="list-item good">Механика ретро-бонуса знакома финансовым службам и хорошо объяснима.</div>
+              <div class="list-item risk">Нужен новый прямой договор Касперский ↔ СМ.</div>
+              <div class="list-item risk">Переговоры идут сразу между тремя сторонами, поэтому срок запуска длиннее.</div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div id="variant-2" class="variant">
+        <div class="variant-grid">
+          <article class="panel">
+            <div class="variant-title">
+              <div>
+                <h3>Параллельный сервисный счёт</h3>
+                <p class="lead">ADMOS сохраняет текущую схему отгрузок в СМ по сниженной цене, но сумму дисконта компенсирует отдельным сервисным счетом Касперскому. Цена товара в квартальном заказе остается фиксированной, а дельта уходит в документируемую услугу.</p>
+              </div>
+              <span class="pill orange">Быстрый запуск</span>
+            </div>
+
+            <div class="diagram">
+              <div class="diagram-title">Схема потоков</div>
+              <div class="flow">
+                <div class="flow-row">
+                  <div class="node">ADMOS</div>
+                  <div class="arrow">→</div>
+                  <div class="target">
+                    <strong>Касперский</strong>
+                    <span>Товар по фикс-цене. Стандартный счет и УПД по квартальной поставке.</span>
+                  </div>
+                </div>
+                <div class="flow-row">
+                  <div class="node">ADMOS</div>
+                  <div class="arrow">→</div>
+                  <div class="target">
+                    <strong>Касперский</strong>
+                    <span>Отдельный сервисный счет на сумму дельты дисконта плюс акт оказания услуг.</span>
+                  </div>
+                </div>
+                <div class="flow-row">
+                  <div class="node">ADMOS</div>
+                  <div class="arrow">→</div>
+                  <div class="target">
+                    <strong>Сувенир Медиа</strong>
+                    <span>Товар по сниженной цене, как сейчас. В отношениях с СМ ничего не меняется.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="card-title">Когда выбирать</div>
+            <div class="list">
+              <div class="list-item good">Если нужен быстрый и операционно легкий старт без трехсторонних переговоров.</div>
+              <div class="list-item good">Если важно не менять текущие отношения и процессы с СМ.</div>
+              <div class="list-item risk">Если у финансовой службы Касперского есть жесткие ограничения по сервисным услугам, потребуется сильное обоснование.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid cols-2">
+          <article class="panel">
+            <div class="card-title">Пошаговая работа</div>
+            <div class="timeline">
+              <div class="step"><div class="step-index">1</div><p>При запуске тиража фиксируются три параметра: цена Касперского, цена СМ и дельта компенсации.</p></div>
+              <div class="step"><div class="step-index">2</div><p>Дельта заранее вносится в мастер-заказ Касперского как строка сервисной услуги и согласуется в спецификации.</p></div>
+              <div class="step"><div class="step-index">3</div><p>При каждой отгрузке партии в СМ ADMOS выставляет Касперскому акт на услуги на сумму дельты по этой партии.</p></div>
+              <div class="step"><div class="step-index">4</div><p>Касперский оплачивает товар отдельно и услугу отдельно, а в 1С ADMOS идут два независимых потока: товар и сервис.</p></div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="card-title">Плюсы и ограничения</div>
+            <div class="list">
+              <div class="list-item good">Не требует изменений в отношениях с СМ и запускается заметно быстрее.</div>
+              <div class="list-item good">Каждая сумма имеет отдельный документ, поэтому схема выглядит управляемой и чистой.</div>
+              <div class="list-item good">При изменении дисконта меняется только сумма акта, а не цена товара.</div>
+              <div class="list-item risk">Нужно согласовать приемлемую формулировку услуги и отражение НДС.</div>
+              <div class="list-item risk">Сумма сервисного акта плавающая и зависит от объема продаж СМ.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid cols-2">
+          <article class="panel">
+            <div class="card-title">Рекомендуемые формулировки услуги</div>
+            <div class="list">
+              <div class="list-item good"><strong>Хранение и управление товарными остатками.</strong> Самая сильная формулировка, потому что факт хранения легко подтверждается документально.</div>
+              <div class="list-item"><strong>Предпродажная подготовка и упаковка.</strong> Подходит, если ADMOS реально выполняет сборку, упаковку, ложементы или доработку.</div>
+              <div class="list-item"><strong>Управление товарным каналом.</strong> Подходит, если СМ можно формально трактовать как канал дистрибуции товаров Касперского.</div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="card-title">Что нужно проверить до запуска</div>
+            <div class="list">
+              <div class="list-item risk">Готовность финансовой службы Касперского принимать акт на услугу вместе с товарной поставкой.</div>
+              <div class="list-item risk">Корректную бухгалтерскую логику по НДС и отражению в 1С.</div>
+              <div class="list-item risk">Насколько удобно клиенту планировать меняющийся сервисный счет внутри квартала.</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel grid">
+      <div class="section-head">
+        <div>
+          <h2>Сводное сравнение</h2>
+          <p>Ключевые различия двух моделей по скорости запуска, составу участников и устойчивости схемы.</p>
+        </div>
+      </div>
+
+      <div class="compare">
+        <table>
+          <thead>
+            <tr>
+              <th>Критерий</th>
+              <th>Вариант 1: Ретро-бонус</th>
+              <th>Вариант 2: Сервисный счёт</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Единая цена для Касперского</td>
+              <td><span class="score">Да</span></td>
+              <td><span class="score">Да</span></td>
+            </tr>
+            <tr>
+              <td>Изменения в 1С ADMOS</td>
+              <td>Минимальные</td>
+              <td>Минимальные</td>
+            </tr>
+            <tr>
+              <td>Стороны переговоров</td>
+              <td>Три стороны: ADMOS, Касперский, СМ</td>
+              <td>Две стороны: ADMOS и Касперский</td>
+            </tr>
+            <tr>
+              <td>Схема с СМ</td>
+              <td>Меняется</td>
+              <td>Не меняется</td>
+            </tr>
+            <tr>
+              <td>Сложность запуска</td>
+              <td>Высокая</td>
+              <td>Низкая</td>
+            </tr>
+            <tr>
+              <td>Скорость запуска</td>
+              <td>2-4 месяца</td>
+              <td>2-4 недели</td>
+            </tr>
+            <tr>
+              <td>Долгосрочная устойчивость</td>
+              <td>Высокая</td>
+              <td>Средняя</td>
+            </tr>
+            <tr>
+              <td>Прозрачность для Касперского</td>
+              <td>Максимальная</td>
+              <td>Высокая</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Источник: документ «Касперский_варианты решений Одна цена», адаптирован в формат встречи, апрель 2026.
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const variants = document.querySelectorAll('.variant');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((item) => item.classList.remove('active'));
+        variants.forEach((variant) => variant.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
